@@ -163,6 +163,7 @@ export const nl = {
     leverancier: "Leverancier",
     product: "Product",
     temperatuur: "Temperatuur (°C)",
+    wisselTeken: "Plus- of minteken wisselen",
     verpakking: "Verpakking & kwaliteit",
     tht: "THT-datum",
     paraaf: "Paraaf",
