@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Cijferpad } from "../../components/Cijferpad";
 import { Knop } from "../../components/Knop";
 import { Invoerveld } from "../../components/Invoerveld";
 import { PogingenMelding } from "../../components/PogingenMelding";
 import { useAuth } from "../../context/AuthContext";
+import { maskeerEmail } from "../../lib/format";
 import { MAX_POGINGEN, haalPogingen } from "../../lib/pogingen";
 import { useWachtwoordPogingen } from "../../lib/useWachtwoordPogingen";
 import { verwijderLokaleData } from "../../lib/verwijderen";
@@ -19,8 +19,7 @@ import { t } from "../../i18n";
  * Bij een vergeten pincode volgt na het inloggen een nieuwe pincode.
  */
 export function PincodeScherm() {
-  const { ontgrendelMetPincode, ontgrendel, logIn, logUit, vergeetPincode, modus } = useAuth();
-  const navigate = useNavigate();
+  const { ontgrendelMetPincode, ontgrendel, logIn, logUit, vergeetPincode, verstuurResetLink, sessie, modus } = useAuth();
   const [waarde, setWaarde] = useState("");
   const [fout, setFout] = useState<number | null>(null); // resterende pogingen bij een foute pincode
   const [pincodeGeblokkeerd, setPincodeGeblokkeerd] = useState(false);
@@ -30,6 +29,7 @@ export function PincodeScherm() {
   const [wachtwoord, setWachtwoord] = useState("");
   const [wachtwoordFout, setWachtwoordFout] = useState<string | null>(null);
   const [bezig, setBezig] = useState(false);
+  const [linkVerstuurd, setLinkVerstuurd] = useState<string | null>(null);
   const { over, geblokkeerd, zetOver } = useWachtwoordPogingen();
 
   // Na herladen of heropenen blijft het pincodeslot dicht staan.
@@ -65,7 +65,7 @@ export function PincodeScherm() {
     setBezig(true);
     setWachtwoordFout(null);
     // Bij "pincode vergeten" blijft de app vergrendeld tot er een nieuwe pincode is gekozen.
-    const resultaat = await logIn(email, wachtwoord, { ontgrendel: !pincodeVergeten });
+    const resultaat = await logIn(email.trim() || sessie?.user.email || "", wachtwoord, { ontgrendel: !pincodeVergeten });
     setBezig(false);
     if (resultaat.pogingenOver !== undefined) zetOver(resultaat.pogingenOver);
     if (resultaat.fout) {
@@ -76,10 +76,20 @@ export function PincodeScherm() {
     else ontgrendel();
   }
 
-  /** Wachtwoord kwijt: de resetlink werkt alleen uitgelogd, dus eerst uitloggen. */
+  /** Wachtwoord kwijt: stuurt de resetlink zonder uit te loggen, naar het ingevulde e-mailadres of dat van het account. */
   async function wachtwoordVergeten() {
-    await logUit();
-    navigate("/wachtwoord-vergeten");
+    const adres = email.trim() || sessie?.user.email || "";
+    if (!adres) {
+      setWachtwoordFout(t.auth.emailNodig);
+      return;
+    }
+    setBezig(true);
+    setWachtwoordFout(null);
+    setLinkVerstuurd(null);
+    const resultaat = await verstuurResetLink(adres);
+    setBezig(false);
+    if (resultaat.fout) setWachtwoordFout(resultaat.fout);
+    else setLinkVerstuurd(adres);
   }
 
   return (
@@ -119,13 +129,31 @@ export function PincodeScherm() {
               </Knop>
             )}
           </>
+        ) : linkVerstuurd ? (
+          <div style={{ width: "100%", maxWidth: "24rem", display: "flex", flexDirection: "column", gap: "var(--ruimte-m)" }}>
+            <h1>{t.pincode.controleerMailTitel}</h1>
+            <p role="status">{t.auth.linkVerstuurdNaar(maskeerEmail(linkVerstuurd))}</p>
+            <Knop
+              variant="secundair"
+              volledigeBreedte
+              onClick={() => {
+                setLinkVerstuurd(null);
+                if (!pincodeGeblokkeerd) {
+                  setMetWachtwoord(false);
+                  setPincodeVergeten(false);
+                }
+              }}
+            >
+              {t.algemeen.terug}
+            </Knop>
+          </div>
         ) : (
           <div style={{ width: "100%", maxWidth: "24rem", display: "flex", flexDirection: "column", gap: "var(--ruimte-m)" }}>
-            <h1>{t.auth.inloggenTitel}</h1>
+            <h1>{pincodeGeblokkeerd || pincodeVergeten ? t.pincode.bevestigTitel : t.auth.inloggenTitel}</h1>
             {pincodeGeblokkeerd ? <p>{t.pincode.geblokkeerd}</p> : pincodeVergeten ? <p className="tekst-zwak">{t.pincode.vergetenUitleg}</p> : null}
             {geblokkeerd ? null : (
               <>
-                <Invoerveld label={t.auth.email} type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
+                <Invoerveld label={t.auth.email} type="email" placeholder={sessie?.user.email ? maskeerEmail(sessie.user.email) : undefined} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
                 <Invoerveld
                   label={t.auth.wachtwoord}
                   type="password"
