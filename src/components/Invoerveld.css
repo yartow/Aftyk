@@ -29,3 +29,27 @@
   min-height: 6rem;
   resize: vertical;
 }
+
+.invoerveld-rij {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.invoerveld-teken {
+  flex: none;
+  min-width: var(--raakdoel-min);
+  min-height: var(--raakdoel-min);
+  border-radius: var(--radius);
+  border: 0.125rem solid var(--kleur-rand);
+  background: var(--kleur-oppervlak);
+  color: var(--kleur-tekst);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.invoerveld-teken-actief {
+  border-color: var(--kleur-primair);
+  background: var(--kleur-primair);
+  color: var(--kleur-oppervlak);
+}

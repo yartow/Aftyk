@@ -163,6 +163,7 @@ export const en: Vertaling = {
     leverancier: "Supplier",
     product: "Product",
     temperatuur: "Temperature (°C)",
+    wisselTeken: "Toggle plus/minus sign",
     verpakking: "Packaging & quality",
     tht: "Best-before date",
     paraaf: "Initials",

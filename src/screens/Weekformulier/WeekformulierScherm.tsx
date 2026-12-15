@@ -4,7 +4,7 @@ import { StatusBalk } from "../../components/StatusBalk";
 import { HoofdNavigatie } from "../../components/HoofdNavigatie";
 import { Knop } from "../../components/Knop";
 import { Kaart } from "../../components/Kaart";
-import { Invoerveld, Tekstveld } from "../../components/Invoerveld";
+import { Invoerveld, Temperatuurveld, Tekstveld } from "../../components/Invoerveld";
 import { Segmentknop } from "../../components/Segmentknop";
 import { PeriodeKiezer } from "../../components/PeriodeKiezer";
 import { Uitklapblok } from "../../components/Uitklapblok";
@@ -202,7 +202,7 @@ export function WeekformulierScherm() {
                     onBlur={bewaarLeverancier}
                   />
                   <Invoerveld id={`prod-${r.id}`} label={t.weekformulier.product} value={r.product} onChange={(e) => zetOntvangst(r.id, { product: e.target.value })} />
-                  <Invoerveld id={`temp-${r.id}`} label={t.weekformulier.temperatuur} inputMode="decimal" value={r.temperatuur} onChange={(e) => zetOntvangst(r.id, { temperatuur: alleenGetal(e.target.value, "temperatuur") })} />
+                  <Temperatuurveld id={`temp-${r.id}`} label={t.weekformulier.temperatuur} value={r.temperatuur} onWijzig={(v) => zetOntvangst(r.id, { temperatuur: v })} />
                   <Segmentknop label={t.weekformulier.verpakking} opties={voOpties()} waarde={r.verpakking} onWijzig={(v: VO) => zetOntvangst(r.id, { verpakking: v })} />
                   <Segmentknop label={t.weekformulier.tht} opties={voOpties()} waarde={r.tht} onWijzig={(v: VO) => zetOntvangst(r.id, { tht: v })} />
                   <Invoerveld id={`par-${r.id}`} label={t.weekformulier.paraaf} value={r.paraaf} onChange={(e) => zetOntvangst(r.id, { paraaf: e.target.value })} />
@@ -246,7 +246,7 @@ export function WeekformulierScherm() {
                       <span className="invoerveld-label">{t.weekformulier.datumControle}</span>
                       <DatumBlad waarde={r.datum} onWijzig={(d) => zetOpslag(e.id, { datum: d })} leegLabel={t.algemeen.kiesDatum} titel={`${e.naam} — ${t.weekformulier.datumControle}`} />
                     </div>
-                    <Invoerveld id={`opslag-t-${e.id}`} label={t.weekformulier.temperatuur} inputMode="decimal" value={r.temperatuur} onChange={(ev) => zetOpslag(e.id, { temperatuur: alleenGetal(ev.target.value, "temperatuur") })} />
+                    <Temperatuurveld id={`opslag-t-${e.id}`} label={t.weekformulier.temperatuur} value={r.temperatuur} onWijzig={(v) => zetOpslag(e.id, { temperatuur: v })} />
                     {e.soort === "friteuse" ? (
                       <div className="veld">
                         <span className="invoerveld-label">{t.weekformulier.olieVerversOp}</span>
@@ -304,7 +304,11 @@ export function WeekformulierScherm() {
                       <DatumBlad waarde={r.datum} onWijzig={(d) => zetCcp(p.id, { datum: d })} leegLabel={t.algemeen.kiesDatum} titel={`${p.naam} — ${t.weekformulier.datumControle}`} />
                     </div>
                     <Invoerveld id={`ccp-pr-${p.id}`} label={t.weekformulier.product} value={r.product} onChange={(e) => zetCcp(p.id, { product: e.target.value })} />
-                    <Invoerveld id={`ccp-w-${p.id}`} label={p.waardeLabel === "pH" ? t.weekformulier.phWaarde : t.weekformulier.temperatuur} inputMode="decimal" value={r.waarde} onChange={(e) => zetCcp(p.id, { waarde: alleenGetal(e.target.value, p.waardeLabel === "pH" ? "ph" : "temperatuur") })} />
+                    {p.waardeLabel === "pH" ? (
+                      <Invoerveld id={`ccp-w-${p.id}`} label={t.weekformulier.phWaarde} inputMode="decimal" value={r.waarde} onChange={(e) => zetCcp(p.id, { waarde: alleenGetal(e.target.value, "ph") })} />
+                    ) : (
+                      <Temperatuurveld id={`ccp-w-${p.id}`} label={t.weekformulier.temperatuur} value={r.waarde} onWijzig={(v) => zetCcp(p.id, { waarde: v })} />
+                    )}
                     {p.metMinuten ? (
                       <Invoerveld id={`ccp-m-${p.id}`} label={t.weekformulier.tijdMinuten} inputMode="numeric" value={r.minuten} onChange={(e) => zetCcp(p.id, { minuten: alleenGetal(e.target.value, "minuten") })} />
                     ) : null}

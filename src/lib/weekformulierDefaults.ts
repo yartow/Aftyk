@@ -150,7 +150,8 @@ export function leesGetal(tekst: string): number | null {
  */
 export function alleenGetal(tekst: string, soort: "temperatuur" | "ph" | "minuten"): string {
   if (soort === "minuten") return tekst.replace(/\D/g, "");
-  const metMin = soort === "temperatuur" && tekst.startsWith("-");
+  // Sommige toetsenborden geven een echt minteken (−) of en-dash (–) i.p.v. "-".
+  const metMin = soort === "temperatuur" && /^\s*[-−–]/.test(tekst);
   let scheidingGehad = false;
   let uit = "";
   for (const teken of tekst) {
