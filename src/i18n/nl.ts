@@ -39,6 +39,8 @@ export const nl = {
     fout: "Onjuiste pincode, probeer opnieuw.",
     vergeten: "Pincode vergeten?",
     vergetenUitleg: "Log in met uw wachtwoord. Daarna kiest u een nieuwe pincode.",
+    bevestigTitel: "Bevestig met uw wachtwoord",
+    controleerMailTitel: "Controleer uw e-mail",
     foutMetPogingen: (n: number) => `Verkeerde PIN-code. U heeft nog ${n} ${n === 1 ? "poging" : "pogingen"}.`,
     geblokkeerd: "U heeft te vaak een onjuiste pincode ingevoerd. Log in met uw wachtwoord.",
     vergetenLokaal: "Pincode vergeten? Wis de gegevens op dit apparaat.",
@@ -443,6 +445,8 @@ export const nl = {
     wachtwoordVergetenUitleg:
       "Vul je e-mailadres in. Je ontvangt een link om een nieuw wachtwoord in te stellen. Dit werkt alleen met internetverbinding.",
     linkVerstuurd: "Als dit e-mailadres bekend is, is er een link verstuurd.",
+    emailNodig: "Vul eerst je e-mailadres in.",
+    linkVerstuurdNaar: (adres: string) => `Er is een link om je wachtwoord te herstellen verstuurd naar ${adres}. Open die mail om een nieuw wachtwoord te kiezen.`,
     versturen: "Link versturen",
     nieuwWachtwoordTitel: "Nieuw wachtwoord instellen",
     nieuwWachtwoord: "Nieuw wachtwoord",

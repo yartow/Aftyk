@@ -21,3 +21,10 @@ export function urenVerschil(isoA: string, isoB: string): number {
   const ms = Math.abs(new Date(isoA).getTime() - new Date(isoB).getTime());
   return ms / (1000 * 60 * 60);
 }
+
+/** Verbergt het grootste deel van een e-mailadres: "y.artow@gmail.com" → "y•••••@gmail.com". */
+export function maskeerEmail(email: string): string {
+  const [lokaal, domein] = email.split("@");
+  if (!domein) return "•••";
+  return `${lokaal.slice(0, 1)}•••••@${domein}`;
+}

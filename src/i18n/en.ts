@@ -37,6 +37,8 @@ export const en: Vertaling = {
     fout: "Wrong PIN, please try again.",
     vergeten: "Forgot your PIN?",
     vergetenUitleg: "Log in with your password. You will then choose a new PIN.",
+    bevestigTitel: "Confirm with your password",
+    controleerMailTitel: "Check your email",
     foutMetPogingen: (n) => `Wrong PIN. You have ${n} ${n === 1 ? "attempt" : "attempts"} left.`,
     geblokkeerd: "Too many wrong PINs. Log in with your password.",
     vergetenLokaal: "Forgot your PIN? Erase the data on this device.",
@@ -441,6 +443,8 @@ export const en: Vertaling = {
     wachtwoordVergetenUitleg:
       "Enter your email address. You will receive a link to set a new password. This only works with an internet connection.",
     linkVerstuurd: "If this email address is known, a link has been sent.",
+    emailNodig: "Enter your email address first.",
+    linkVerstuurdNaar: (adres: string) => `A link to reset your password has been sent to ${adres}. Open that email to choose a new password.`,
     versturen: "Send link",
     nieuwWachtwoordTitel: "Set new password",
     nieuwWachtwoord: "New password",
